@@ -30,14 +30,14 @@ data/astranote.db-shm
 
 ```text
 DATABASE_PATH=./data/astranote.db
-工作目录: E:\project\AstraNote
-实际文件: E:\project\AstraNote\data\astranote.db
+工作目录: <项目目录>
+实际文件: <项目目录>\data\astranote.db
 ```
 
 Docker：
 
 ```text
-宿主目录: E:\project\AstraNote\data
+宿主目录: <项目目录>\data
 容器目录: /app/data
 容器环境: DATABASE_PATH=./data/astranote.db
 容器工作目录: /app

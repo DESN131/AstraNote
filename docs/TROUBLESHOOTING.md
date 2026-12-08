@@ -49,13 +49,13 @@ http://<电脑局域网IP>:3000
 页面为：
 
 ```text
-http://192.168.1.32:3000
+http://<电脑局域网IP>:3000
 ```
 
 浏览器会自动使用：
 
 ```text
-ws://192.168.1.32:1234
+ws://<电脑局域网IP>:1234
 ```
 
 ### 查看 Origin 拒绝
@@ -135,7 +135,7 @@ docker inspect astranote-astranote-1 `
 期望：
 
 ```text
-E:\project\AstraNote\data -> /app/data
+<项目目录>\data -> /app/data
 ```
 
 检查容器环境：

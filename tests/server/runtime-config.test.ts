@@ -13,9 +13,9 @@ function env(
 describe("runtime configuration", () => {
   it("returns configured ws and wss URLs", () => {
     expect(
-      readRuntimeConfig(env("ws://192.168.1.32:1234")),
+      readRuntimeConfig(env("ws://192.0.2.10:1234")),
     ).toEqual({
-      collabUrl: "ws://192.168.1.32:1234",
+      collabUrl: "ws://192.0.2.10:1234",
     });
     expect(
       readRuntimeConfig(env("wss://notes.example.com/collaboration")),

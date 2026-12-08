@@ -4,6 +4,8 @@ AstraNote 是一个单用户、本地自托管的 Web 笔记应用。它使用 N
 Yjs 和 Hocuspocus，实现纯文本/Markdown 笔记、多设备实时同步、离线编辑和本地数据
 管理，不依赖账户、云数据库或第三方笔记服务。
 
+仓库：<https://github.com/DESN131/AstraNote>
+
 ## 功能
 
 - Markdown 与纯文本笔记，标题和正文分开保存。
@@ -84,13 +86,13 @@ docker compose up -d --force-recreate
 http://<电脑局域网IP>:3000
 ```
 
-例如电脑 IP 是 `192.168.1.32`：
+例如电脑局域网 IP 是 `<电脑局域网IP>`：
 
 ```text
-http://192.168.1.32:3000
+http://<电脑局域网IP>:3000
 ```
 
-浏览器会自动连接同一主机的 `ws://192.168.1.32:1234`。同一主机的局域网 Origin
+浏览器会自动连接同一主机的 `ws://<电脑局域网IP>:1234`。同一主机的局域网 Origin
 会被协作服务自动接受，不需要手动修改 `ALLOWED_ORIGINS`。如果页面能打开但 WebSocket
 无法连接，请检查 Windows 防火墙或路由器是否允许 `1234/tcp`。
 
@@ -159,6 +161,9 @@ docker compose up -d --force-recreate
 - [数据与备份](docs/DATA.md)
 - [故障排查](docs/TROUBLESHOOTING.md)
 - [测试指南](docs/TESTING.md)
+- [隐私说明](docs/PRIVACY.md)
+- [安全策略](SECURITY.md)
+- [贡献指南](CONTRIBUTING.md)
 
 ## 安全说明
 

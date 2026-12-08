@@ -18,8 +18,8 @@ describe("collaboration origin validation", () => {
   it("allows a LAN browser when Origin and WebSocket hosts match", () => {
     expect(
       isAllowedRequestOrigin(
-        "http://192.168.1.25:3000",
-        "192.168.1.25:1234",
+        "http://192.0.2.10:3000",
+        "192.0.2.10:1234",
         allowedOrigins,
       ),
     ).toBe(true);
@@ -38,8 +38,8 @@ describe("collaboration origin validation", () => {
   it("rejects another host, malformed origins, and non-HTTP origins", () => {
     expect(
       isAllowedRequestOrigin(
-        "http://192.168.1.25:3000",
-        "192.168.1.26:1234",
+        "http://192.0.2.10:3000",
+        "192.0.2.11:1234",
         allowedOrigins,
       ),
     ).toBe(false);

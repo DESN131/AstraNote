@@ -24,3 +24,6 @@
 - [部署指南](DEPLOYMENT.md)：Node、Docker、局域网、反向代理和升级。
 - [数据与备份](DATA.md)：数据库文件、绑定挂载、备份和跨设备迁移。
 - [故障排查](TROUBLESHOOTING.md)：端口、Origin、Docker、数据库和同步问题。
+- [隐私说明](PRIVACY.md)：本地数据、外部请求、日志和公开仓库注意事项。
+- [安全策略](../SECURITY.md)：漏洞报告和部署安全边界。
+- [贡献指南](../CONTRIBUTING.md)：开发检查、测试和隐私规则。

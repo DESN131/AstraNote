@@ -86,7 +86,7 @@ Compose 会：
 数据库路径映射：
 
 ```text
-Host:      E:\project\AstraNote\data\astranote.db
+Host:      <项目目录>\data\astranote.db
 Container: /app/data/astranote.db
 ```
 
