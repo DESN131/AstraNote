@@ -17,9 +17,19 @@ different external WebSocket host.
 
 ## Docker
 
-Docker Compose mounts a named volume at `/data` and persists the SQLite database
-outside the container. Both the application and collaboration ports must be
-reachable from browsers when they connect directly.
+Docker Compose bind-mounts the project's `data/` directory at `/data`, so the
+SQLite database is visible directly at `data/astranote.db` on the host. Both the
+application and collaboration ports must be reachable from browsers when they
+connect directly.
+
+```powershell
+New-Item -ItemType Directory -Force data
+docker compose up -d --build
+```
+
+To move the database manually, stop the container and copy the whole `data/`
+directory. The SQLite database, WAL file, and shared-memory file should be kept
+together.
 
 When accessing the app as `http://192.168.1.20:3000`, add
 `http://192.168.1.20:3000` to `ALLOWED_ORIGINS`. The browser derives the

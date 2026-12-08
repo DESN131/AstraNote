@@ -14,7 +14,8 @@ or full-library import/export.
   offline editing for the currently open page.
 - SQLite-backed search, recycle bin, single-note import/export, and ZIP backup
   restore.
-- Node.js and Docker deployment paths with automatic SQLite migrations.
+- Node.js and Docker deployment paths with automatic SQLite migrations. Docker
+  stores its database directly in the project's `data/` directory.
 
 ## Quick start
 

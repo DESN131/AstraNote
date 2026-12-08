@@ -12,7 +12,7 @@ services:
       COLLAB_PORT: "1234"
       ALLOWED_ORIGINS: http://localhost:3000
     volumes:
-      - astranote-data:/data
+      - ./data:/data
     healthcheck:
       test:
         [
@@ -26,6 +26,3 @@ services:
       retries: 3
       start_period: 20s
     restart: unless-stopped
-
-volumes:
-  astranote-data:
