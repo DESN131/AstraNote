@@ -405,7 +405,13 @@ export function AstraNoteShell() {
       setSelectedId(note.id);
       selectedNoteRef.current = note;
       setSelectedNote(note);
-      setNotes([summaryFromNote(note)]);
+      setNotes((currentNotes) => {
+        const visibleNotes = view === "active" ? currentNotes : [];
+        return [
+          summaryFromNote(note),
+          ...visibleNotes.filter((item) => item.id !== note.id),
+        ];
+      });
       setDrawerOpen(false);
       setRemoteDeleted(false);
       setConnectionState("connecting");
