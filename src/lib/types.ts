@@ -45,3 +45,7 @@ export type PresenceState = {
   deviceName: string;
   color: string;
 };
+
+export type RuntimeConfig = {
+  collabUrl: string | null;
+};

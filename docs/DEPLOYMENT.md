@@ -23,7 +23,7 @@
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_COLLAB_URL` | 根据页面地址推导 | 自定义 WebSocket URL |
+| `NEXT_PUBLIC_COLLAB_URL` | 空，按页面地址推导 | 运行时自定义 WebSocket URL |
 
 优先级：
 
@@ -179,7 +179,8 @@ New-NetFirewallRule `
 - 保留 WebSocket Upgrade 和 Connection 头。
 - 使用 HTTPS 页面对应 `wss://` WebSocket。
 - 页面和 WebSocket 不同域名时，将页面 Origin 加入 `ALLOWED_ORIGINS`。
-- 自定义 WebSocket 地址时，在构建前设置 `NEXT_PUBLIC_COLLAB_URL`。
+- 自定义 WebSocket 地址时设置 `NEXT_PUBLIC_COLLAB_URL`；该值通过
+  `/api/config` 在运行时读取。
 
 示例 Caddy 配置片段：
 
@@ -202,7 +203,9 @@ ALLOWED_ORIGINS=https://notes.example.com
 NEXT_PUBLIC_COLLAB_URL=wss://collab.example.com
 ```
 
-`NEXT_PUBLIC_COLLAB_URL` 会写入浏览器构建产物，修改后必须重新构建镜像。
+`NEXT_PUBLIC_COLLAB_URL` 不会写入浏览器构建产物。修改 `.env` 后执行
+`docker compose up -d --force-recreate` 即可；只有 `PORT`、`COLLAB_PORT` 等
+构建参数变化时才需要 `--build`。
 
 ## 数据迁移
 

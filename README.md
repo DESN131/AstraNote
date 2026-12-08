@@ -99,7 +99,7 @@ WebSocket `1234`。修改端口时需要执行 `docker compose up -d --build`。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_COLLAB_URL` | 根据浏览器地址推导 | 反向代理或独立 WebSocket 主机地址 |
+| `NEXT_PUBLIC_COLLAB_URL` | 空，按浏览器地址推导 | 运行时 WebSocket 地址覆盖 |
 
 环境变量优先级：
 

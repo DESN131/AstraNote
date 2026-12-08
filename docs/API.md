@@ -43,6 +43,7 @@
 | `GET` | `/api/export` | 导出整库 ZIP |
 | `POST` | `/api/import` | 导入单个文件 |
 | `POST` | `/api/import/backup` | 恢复 ZIP 备份 |
+| `GET` | `/api/config` | 浏览器运行时配置 |
 | `GET` | `/api/health` | 健康检查 |
 
 ## 笔记
@@ -213,6 +214,7 @@ Manifest 版本为 `1`，最多 5,000 篇笔记。
 - 文档名是笔记 ID。
 - 默认地址为 `ws://<页面主机>:<COLLAB_PORT>`。
 - `NEXT_PUBLIC_COLLAB_URL` 可覆盖地址。
+- 客户端从 `/api/config` 在运行时读取覆盖地址，不依赖构建时内联。
 - 同一主机 Origin 自动允许。
 - 跨主机访问必须加入 `ALLOWED_ORIGINS`。
 - HTTP 和 WebSocket 服务共享同一进程和 SQLite 文件。

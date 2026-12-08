@@ -13,6 +13,7 @@ import type {
   Note,
   NoteFormat,
   PresenceState,
+  RuntimeConfig,
 } from "@/lib/types";
 
 export type NoteChangePatch = Partial<
@@ -46,12 +47,7 @@ export type UseCollaborativeNoteResult = {
   setFormat: (format: NoteFormat) => void;
 };
 
-function resolveCollaborationUrl() {
-  const configuredUrl = process.env.NEXT_PUBLIC_COLLAB_URL?.trim();
-  if (configuredUrl) {
-    return configuredUrl;
-  }
-
+function fallbackCollaborationUrl() {
   if (typeof window !== "undefined") {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const collabPort =
@@ -62,7 +58,31 @@ function resolveCollaborationUrl() {
   return "ws://localhost:1234";
 }
 
-const COLLAB_URL = resolveCollaborationUrl();
+let runtimeCollabUrlPromise: Promise<string | null> | null = null;
+
+function getRuntimeCollaborationUrl(): Promise<string | null> {
+  runtimeCollabUrlPromise ??= fetch("/api/config", {
+    cache: "no-store",
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        runtimeCollabUrlPromise = null;
+        return null;
+      }
+
+      const config = (await response.json()) as RuntimeConfig;
+      return typeof config.collabUrl === "string"
+        ? config.collabUrl
+        : null;
+    })
+    .catch(() => {
+      runtimeCollabUrlPromise = null;
+      return null;
+    });
+
+  return runtimeCollabUrlPromise;
+}
+
 const LOCAL_LOAD_TIMEOUT_MS = 1800;
 const INITIAL_TRANSPORT_WAIT_MS = 700;
 const DEVICE_ID_STORAGE_KEY = "astranote-device-id";
@@ -458,6 +478,11 @@ export function useCollaborativeNote({
 
     const initialize = async () => {
       try {
+        const runtimeCollabUrl = await getRuntimeCollaborationUrl();
+        if (disposed) {
+          return;
+        }
+
         persistence = new IndexeddbPersistence(noteId, nextDoc);
         const handlePersistenceSynced = () => {
           if (!disposed) {
@@ -468,7 +493,7 @@ export function useCollaborativeNote({
 
         try {
           provider = new HocuspocusProvider({
-            url: COLLAB_URL,
+            url: runtimeCollabUrl ?? fallbackCollaborationUrl(),
             name: noteId,
             document: nextDoc,
             onStatus: ({ status }) => {

@@ -36,7 +36,7 @@ npm run dev
 | `PORT` | `3000` | Web HTTP 端口 |
 | `COLLAB_PORT` | `1234` | Hocuspocus WebSocket 端口 |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | 逗号分隔的显式 Origin 白名单 |
-| `NEXT_PUBLIC_COLLAB_URL` | 根据浏览器地址推导 | 可选 WebSocket URL 覆盖 |
+| `NEXT_PUBLIC_COLLAB_URL` | 空，按浏览器地址推导 | 运行时 WebSocket URL 覆盖 |
 
 同一主机的 HTTP 页面和 WebSocket 服务会自动通过 Origin 校验。例如页面
 `http://192.168.1.32:3000` 自动允许 `ws://192.168.1.32:1234`。
@@ -44,8 +44,9 @@ npm run dev
 本地 Node.js 中 `PORT` 和 `COLLAB_PORT` 是应用监听端口。Docker Compose 中这两个
 变量是宿主发布端口，容器内部始终固定监听 `3000` 和 `1234`。
 
-`NEXT_PUBLIC_COLLAB_URL` 是 Next.js 构建时变量。修改后必须重新运行
-`npm run build`，单纯重启进程不会更新浏览器 bundle。
+`NEXT_PUBLIC_COLLAB_URL` 通过服务端 `/api/config` 在运行时提供给浏览器，不会直接
+引用该变量，因此不会被 Next.js 内联进客户端构建产物。修改后重启 Node 进程，或对
+Docker 执行 `docker compose up -d --force-recreate` 即可生效，无需重新构建镜像。
 
 ## 常用命令
 
