@@ -148,6 +148,10 @@
   color: var(--text-faint);
 }
 
+.connection[data-state="idle"] {
+  color: var(--text-faint);
+}
+
 .connectionShort {
   display: none;
 }

@@ -52,11 +52,19 @@ const connectionCopy: Record<
   disconnected: { label: "离线编辑，重连后自动同步", shortLabel: "离线" },
 };
 
+const idleConnectionCopy = {
+  label: "等待打开笔记",
+  shortLabel: "待命",
+};
+
 function ConnectionIcon({
   state,
 }: {
-  state: CollabConnectionState;
+  state: CollabConnectionState | "idle";
 }) {
+  if (state === "idle") {
+    return <FileText strokeWidth={1.8} />;
+  }
   if (state === "connecting") {
     return <LoaderCircle className={styles.spin} />;
   }
@@ -82,11 +90,15 @@ export function MainToolbar({
   onRestoreNote,
   onPermanentDeleteNote,
 }: MainToolbarProps) {
-  const connection = connectionCopy[connectionState];
+  const displayConnectionState = hasSelectedNote ? connectionState : "idle";
+  const connection =
+    displayConnectionState === "idle"
+      ? idleConnectionCopy
+      : connectionCopy[connectionState];
   const effectivePresence =
     presence.length > 0
       ? presence
-      : connectionState === "connected"
+      : hasSelectedNote && connectionState === "connected"
         ? [
             {
               clientId: 0,
@@ -208,9 +220,9 @@ export function MainToolbar({
           <span
             aria-live="polite"
             className={styles.connection}
-            data-state={connectionState}
+            data-state={displayConnectionState}
           >
-            <ConnectionIcon state={connectionState} />
+            <ConnectionIcon state={displayConnectionState} />
             <span className={styles.connectionFull}>
               {connection.label}
             </span>
