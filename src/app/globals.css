@@ -3,40 +3,56 @@
     "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei",
     sans-serif;
   color-scheme: dark;
-  --canvas: #0f1012;
-  --sidebar: #141619;
-  --surface: #191c20;
-  --surface-raised: #202329;
-  --border: #2a2e34;
-  --border-strong: #3a3f47;
-  --text: #e7e9ec;
-  --text-muted: #9aa1aa;
-  --text-faint: #6e7580;
-  --accent: #5f8fdf;
-  --accent-strong: #78a5ef;
-  --success: #58b98b;
-  --warning: #d8a657;
-  --danger: #e07171;
-  --shadow: 0 18px 50px rgb(0 0 0 / 28%);
+  --canvas: #101113;
+  --sidebar: #141518;
+  --surface: #191b1f;
+  --surface-raised: #202227;
+  --surface-hover: #24272c;
+  --selected: #20242a;
+  --border: #292c31;
+  --border-strong: #3a3e45;
+  --text: #e7e8ea;
+  --text-muted: #9da2aa;
+  --text-faint: #6f747d;
+  --accent: #7ba5e8;
+  --accent-strong: #93b7f0;
+  --accent-contrast: #101722;
+  --success: #62b992;
+  --warning: #d9a85e;
+  --danger: #e17b7b;
+  --danger-strong: #ee9292;
+  --danger-soft: rgb(225 123 123 / 11%);
+  --danger-contrast: #1d1111;
+  --tooltip: #25282d;
+  --shadow: 0 20px 56px rgb(0 0 0 / 36%);
+  --shadow-small: 0 8px 22px rgb(0 0 0 / 28%);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #f4f5f7;
-  --sidebar: #eceef1;
+  --canvas: #f6f7f8;
+  --sidebar: #eff1f3;
   --surface: #ffffff;
-  --surface-raised: #f7f8fa;
-  --border: #dfe2e7;
-  --border-strong: #c9cdd4;
-  --text: #1c1f23;
-  --text-muted: #676e78;
-  --text-faint: #8d949e;
-  --accent: #2f6fca;
-  --accent-strong: #225aa9;
-  --success: #27875d;
-  --warning: #9d6b17;
-  --danger: #bd4141;
-  --shadow: 0 18px 50px rgb(24 31 42 / 12%);
+  --surface-raised: #f1f3f5;
+  --surface-hover: #e9ecef;
+  --selected: #e5ebf3;
+  --border: #dfe2e5;
+  --border-strong: #c8cdd2;
+  --text: #1c1e21;
+  --text-muted: #656b73;
+  --text-faint: #8b9199;
+  --accent: #366fae;
+  --accent-strong: #285d95;
+  --accent-contrast: #ffffff;
+  --success: #277b59;
+  --warning: #986615;
+  --danger: #ba4949;
+  --danger-strong: #a63a3a;
+  --danger-soft: rgb(186 73 73 / 9%);
+  --danger-contrast: #ffffff;
+  --tooltip: #ffffff;
+  --shadow: 0 20px 56px rgb(20 27 36 / 16%);
+  --shadow-small: 0 8px 22px rgb(20 27 36 / 12%);
 }
 
 * {
@@ -45,6 +61,7 @@
 
 html,
 body {
+  height: 100%;
   min-height: 100%;
 }
 
@@ -53,10 +70,12 @@ html {
 }
 
 body {
-  margin: 0;
+  -webkit-font-smoothing: antialiased;
   background: var(--canvas);
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
+  margin: 0;
+  overflow: hidden;
   text-rendering: optimizeLegibility;
 }
 
@@ -72,13 +91,17 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: default;
+}
+
 a {
   color: var(--accent);
 }
 
 ::selection {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 42%, transparent);
 }
 
 :focus-visible {
@@ -86,26 +109,46 @@ a {
   outline-offset: 2px;
 }
 
-.startup-shell {
-  display: grid;
-  min-height: 100vh;
-  place-content: center;
-  padding: 32px;
-  text-align: center;
+* {
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
 }
 
-.startup-mark {
-  margin: 0 0 18px;
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+*::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
 }
 
-.startup-shell h1 {
-  margin: 0;
-  font-size: clamp(1.7rem, 4vw, 2.6rem);
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.startup-shell > p:last-child {
-  color: var(--text-muted);
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+  background-clip: padding-box;
+}
+
+.sr-only {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }

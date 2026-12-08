@@ -1,0 +1,359 @@
+.shell {
+  background: var(--canvas);
+  display: grid;
+  grid-template-columns: 286px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebarPane {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  z-index: 40;
+}
+
+.mainPane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+.workspace {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.remoteDeletedBanner {
+  align-items: center;
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--warning) 36%, var(--border));
+  display: flex;
+  font-size: 13px;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 18px;
+  position: relative;
+  z-index: 2;
+}
+
+.remoteDeletedBanner svg {
+  color: var(--warning);
+  flex: none;
+  height: 17px;
+  width: 17px;
+}
+
+.remoteDeletedBanner span {
+  flex: 1;
+  min-width: 0;
+}
+
+.remoteDeletedBanner button {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--text);
+  flex: none;
+  font-size: 12px;
+  padding: 5px 9px;
+}
+
+.remoteDeletedBanner button:hover {
+  border-color: var(--warning);
+}
+
+.editorSurface {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.drawerBackdrop {
+  background: rgb(0 0 0 / 34%);
+  border: 0;
+  display: none;
+  inset: 0;
+  opacity: 0;
+  padding: 0;
+  position: fixed;
+  transition: opacity 180ms ease;
+  visibility: hidden;
+  z-index: 35;
+}
+
+.emptyState,
+.editorState {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 32px;
+  text-align: center;
+}
+
+.emptyMark,
+.editorStateIcon {
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-muted);
+  display: flex;
+  height: 46px;
+  justify-content: center;
+  margin-bottom: 20px;
+  position: relative;
+  width: 46px;
+}
+
+.emptyMark::after {
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--canvas);
+  content: "";
+  height: 6px;
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 6px;
+}
+
+.emptyMark svg,
+.editorStateIcon svg {
+  height: 20px;
+  width: 20px;
+}
+
+.emptyEyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  margin-bottom: 9px;
+  text-transform: uppercase;
+}
+
+.emptyState h1,
+.editorState h1 {
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.emptyState p,
+.editorState p {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 9px 0 20px;
+  max-width: 390px;
+}
+
+.editorStateIcon {
+  color: var(--danger);
+}
+
+.editorLoading {
+  display: grid;
+  gap: 14px;
+  margin: 0 auto;
+  max-width: 760px;
+  padding: clamp(54px, 12vh, 112px) clamp(24px, 8vw, 80px);
+}
+
+.editorLoading span {
+  animation: pulse 1.3s ease-in-out infinite;
+  background: var(--surface-raised);
+  border-radius: 4px;
+  display: block;
+  height: 12px;
+}
+
+.editorLoading span:first-child {
+  height: 28px;
+  margin-bottom: 9px;
+  width: 52%;
+}
+
+.editorLoading span:nth-child(2) {
+  width: 94%;
+}
+
+.editorLoading span:nth-child(3) {
+  width: 87%;
+}
+
+.editorLoading span:nth-child(4) {
+  width: 66%;
+}
+
+.notice {
+  align-items: center;
+  animation: noticeIn 180ms ease-out;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  bottom: 18px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  left: 50%;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 90;
+}
+
+.notice > span {
+  background: var(--success);
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+}
+
+.dialogSubject {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-weight: 560;
+  overflow: hidden;
+  padding: 9px 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importSummary {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+}
+
+.importSummary span,
+.importSummary small {
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.importSummary strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 5px);
+  }
+}
+
+@media (max-width: 767px) {
+  .shell {
+    display: block;
+    height: 100dvh;
+  }
+
+  .sidebarPane {
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    top: 0;
+    transform: translateX(-102%);
+    transition: transform 200ms ease;
+    width: min(88vw, 330px);
+  }
+
+  .sidebarPane[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .sidebarPane:not([data-open="true"]) {
+    visibility: hidden;
+  }
+
+  .sidebarPane[data-open="true"] {
+    visibility: visible;
+  }
+
+  .drawerBackdrop {
+    display: block;
+  }
+
+  .drawerBackdrop[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mainPane {
+    height: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .emptyState,
+  .editorState {
+    padding: 24px 22px;
+  }
+
+  .emptyState h1,
+  .editorState h1 {
+    font-size: 20px;
+  }
+
+  .editorLoading {
+    padding-inline: 24px;
+  }
+
+  .notice {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebarPane,
+  .drawerBackdrop,
+  .notice,
+  .editorLoading span,
+  .spin {
+    animation: none;
+    transition: none;
+  }
+}

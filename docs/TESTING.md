@@ -8,8 +8,9 @@
   trash behavior, FTS search, Yjs initialization, and materialization.
 - Component tests cover editor status, dialogs, format switching, and Markdown
   sanitization.
-- Playwright tests cover persistence, multi-client CRDT convergence, offline
-  reconnection, import/export, responsive layouts, and theme persistence.
+- Playwright CLI acceptance runs cover persistence, multi-client CRDT
+  convergence, remote cursors, deletion handling, responsive layouts, and
+  theme persistence.
 
 ## Acceptance scenarios
 
@@ -24,3 +25,22 @@
 7. Markdown raw HTML is not executed and unsafe URLs are blocked.
 8. Desktop, tablet, and 375px mobile layouts remain usable without horizontal
    overflow.
+
+## Browser acceptance
+
+Use the Playwright CLI against a running development server:
+
+```powershell
+npx --yes --package @playwright/cli playwright-cli open http://localhost:3000
+npx --yes --package @playwright/cli playwright-cli snapshot
+npx --yes --package @playwright/cli playwright-cli screenshot
+```
+
+Use a second named session to simulate another device:
+
+```powershell
+npx --yes --package @playwright/cli playwright-cli --session second open http://localhost:3000
+```
+
+Edit in one session and snapshot the other to verify CRDT convergence, presence,
+and remote cursors. Resize to `390x844` to verify the mobile editor and drawer.

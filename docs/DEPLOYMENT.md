@@ -11,13 +11,23 @@ npm start
 ```
 
 The HTTP service listens on `PORT` and the collaboration service listens on
-`COLLAB_PORT`. Set `NEXT_PUBLIC_COLLAB_URL` to the URL reachable by the browser.
+`COLLAB_PORT`. The browser normally derives the collaboration URL from the page
+host and port `1234`; set `NEXT_PUBLIC_COLLAB_URL` only for a reverse proxy or a
+different external WebSocket host.
 
 ## Docker
 
 Docker Compose mounts a named volume at `/data` and persists the SQLite database
 outside the container. Both the application and collaboration ports must be
 reachable from browsers when they connect directly.
+
+When accessing the app as `http://192.168.1.20:3000`, add
+`http://192.168.1.20:3000` to `ALLOWED_ORIGINS`. The browser derives the
+WebSocket address as `ws://192.168.1.20:1234`.
+
+If a reverse proxy exposes the collaboration service at a different URL, set
+`NEXT_PUBLIC_COLLAB_URL` before running `next build`, because Next.js inlines
+public environment values into the browser bundle.
 
 ## Exposure warning
 

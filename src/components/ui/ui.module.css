@@ -1,0 +1,385 @@
+.button {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  line-height: 1;
+  min-height: 36px;
+  padding: 0 13px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+  white-space: nowrap;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.button_primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.button_primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.button_secondary {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.button_secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.button_ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.button_ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.button_danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--danger-contrast);
+}
+
+.button_danger:hover:not(:disabled) {
+  background: var(--danger-strong);
+  border-color: var(--danger-strong);
+}
+
+.button_compact {
+  font-size: 12px;
+  min-height: 30px;
+  padding-inline: 10px;
+}
+
+.buttonFullWidth {
+  width: 100%;
+}
+
+.buttonIcon {
+  display: inline-flex;
+}
+
+.buttonIcon svg {
+  height: 16px;
+  width: 16px;
+}
+
+.iconButton {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.iconButton_regular {
+  height: 34px;
+  width: 34px;
+}
+
+.iconButton_small {
+  height: 28px;
+  width: 28px;
+}
+
+.iconButton_regular svg {
+  height: 17px;
+  width: 17px;
+}
+
+.iconButton_small svg {
+  height: 15px;
+  width: 15px;
+}
+
+.iconButton_danger {
+  color: var(--text-muted);
+}
+
+.iconButton_danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.tooltipHost {
+  display: inline-flex;
+  position: relative;
+}
+
+.tooltip {
+  background: var(--tooltip);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  box-shadow: var(--shadow-small);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  left: 50%;
+  line-height: 1.3;
+  opacity: 0;
+  padding: 5px 7px;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 80;
+}
+
+.tooltip[data-side="bottom"] {
+  top: calc(100% + 7px);
+}
+
+.tooltip[data-side="top"] {
+  bottom: calc(100% + 7px);
+  transform: translate(-50%, 2px);
+}
+
+.tooltipHost:has(:focus-visible) .tooltip,
+.tooltipHost:hover .tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+
+.menuHost {
+  display: inline-flex;
+  position: relative;
+}
+
+.menu {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  min-width: 222px;
+  padding: 5px;
+  position: absolute;
+  top: calc(100% + 7px);
+  z-index: 70;
+}
+
+.menu[data-align="end"] {
+  right: 0;
+}
+
+.menu[data-align="start"] {
+  left: 0;
+}
+
+.menu[data-placement="above"] {
+  bottom: calc(100% + 7px);
+  top: auto;
+}
+
+.menuItem {
+  align-items: flex-start;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  display: flex;
+  gap: 10px;
+  padding: 8px 9px;
+  text-align: left;
+  width: 100%;
+}
+
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--surface-hover);
+}
+
+.menuItem[data-danger="true"] {
+  color: var(--danger);
+}
+
+.menuItem:disabled {
+  cursor: not-allowed;
+  opacity: 0.44;
+}
+
+.menuItem svg {
+  flex: 0 0 auto;
+  height: 16px;
+  margin-top: 1px;
+  width: 16px;
+}
+
+.menuItem span {
+  display: grid;
+  gap: 3px;
+}
+
+.menuItem strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.menuItem small {
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.dialogBackdrop {
+  align-items: center;
+  background: rgb(0 0 0 / 56%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 100;
+}
+
+.dialog {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-width: 440px;
+  outline: none;
+  overflow: hidden;
+  width: 100%;
+}
+
+.dialogHeader {
+  align-items: flex-start;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 18px 18px 0;
+}
+
+.dialogHeading {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dialogHeading > div {
+  min-width: 0;
+}
+
+.dialogMarker {
+  background: var(--accent);
+  border-radius: 2px;
+  flex: 0 0 auto;
+  height: 17px;
+  margin-top: 2px;
+  width: 3px;
+}
+
+.dialog[data-tone="danger"] .dialogMarker {
+  background: var(--danger);
+}
+
+.dialog[data-tone="warning"] .dialogMarker {
+  background: var(--warning);
+}
+
+.dialog h2 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.dialog p {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+.dialogBody {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 14px 18px 2px 31px;
+}
+
+.dialogFooter {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 18px;
+}
+
+@media (max-width: 767px) {
+  .button,
+  .iconButton_regular,
+  .iconButton_small {
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    width: 44px;
+  }
+
+  .button {
+    width: auto;
+  }
+
+  .menu {
+    min-width: 232px;
+  }
+
+  .menuItem {
+    min-height: 44px;
+  }
+
+  .dialogBackdrop {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .dialog {
+    margin-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+
+  .dialog p {
+    white-space: pre-line;
+  }
+}
