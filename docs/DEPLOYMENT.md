@@ -31,6 +31,23 @@ To move the database manually, stop the container and copy the whole `data/`
 directory. The SQLite database, WAL file, and shared-memory file should be kept
 together.
 
+Docker settings can be overridden from the project `.env` file:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ASTRANOTE_IMAGE` | `astranote:latest` | Built and running image tag |
+| `ASTRANOTE_DATA_DIR` | `./data` | Host directory bind-mounted to `/data` |
+| `ASTRANOTE_DATABASE_PATH` | `/data/astranote.db` | Database path inside the container |
+| `ASTRANOTE_HTTP_PORT` | `3000` | Web port published on the host |
+| `ASTRANOTE_PORT` | `3000` | Web port inside the container |
+| `ASTRANOTE_COLLAB_PUBLIC_PORT` | `1234` | WebSocket port published on the host |
+| `ASTRANOTE_COLLAB_PORT` | `1234` | WebSocket port inside the container |
+| `ASTRANOTE_ALLOWED_ORIGINS` | `http://localhost:3000` | Explicit cross-host Origin allowlist |
+
+With no `.env` file, the documented defaults are used. Values in `.env` replace
+the `${ASTRANOTE_*}` defaults; exported PowerShell variables take precedence
+over `.env` during Compose interpolation.
+
 When accessing the app as `http://192.168.1.20:3000`, the browser derives the
 WebSocket address as `ws://192.168.1.20:1234`. Collaboration accepts this
 same-host origin automatically, including when the LAN IP changes.
