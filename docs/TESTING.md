@@ -107,4 +107,4 @@ npx --yes --package @playwright/cli playwright-cli resize 390 844
 - 没有自动化 Playwright 测试套件。
 - 没有 React 组件测试。
 - 没有持续压测或大规模附件性能测试，因为附件不在当前范围内。
-- 实时延迟目标需要在实际局域网硬件上测量，CI 不负责性能断言。
+- 实时延迟目标需要在实际局域网硬件上测量。
