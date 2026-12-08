@@ -3,7 +3,11 @@ FROM node:24-bookworm-slim AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ \
+  && npm ci \
+  && apt-get purge -y --auto-remove python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
 
 FROM node:24-bookworm-slim AS builder
 
@@ -11,7 +15,8 @@ WORKDIR /app
 
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN npm run build \
+  && npm prune --omit=dev
 
 FROM node:24-bookworm-slim AS runner
 
