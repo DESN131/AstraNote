@@ -17,10 +17,10 @@ different external WebSocket host.
 
 ## Docker
 
-Docker Compose bind-mounts the project's `data/` directory at `/data`, so the
-SQLite database is visible directly at `data/astranote.db` on the host. Both the
-application and collaboration ports must be reachable from browsers when they
-connect directly.
+Docker Compose bind-mounts the project's `data/` directory at `/app/data`, so
+the SQLite database is visible directly at `data/astranote.db` on the host. Both
+the application and collaboration ports must be reachable from browsers when
+they connect directly.
 
 ```powershell
 New-Item -ItemType Directory -Force data
@@ -31,21 +31,18 @@ To move the database manually, stop the container and copy the whole `data/`
 directory. The SQLite database, WAL file, and shared-memory file should be kept
 together.
 
-Docker settings can be overridden from the project `.env` file:
+Docker settings can be overridden from the project `.env` file using the same
+four variables as local Node.js development:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ASTRANOTE_IMAGE` | `astranote:latest` | Built and running image tag |
-| `ASTRANOTE_DATA_DIR` | `./data` | Host directory bind-mounted to `/data` |
-| `ASTRANOTE_DATABASE_PATH` | `/data/astranote.db` | Database path inside the container |
-| `ASTRANOTE_HTTP_PORT` | `3000` | Web port published on the host |
-| `ASTRANOTE_PORT` | `3000` | Web port inside the container |
-| `ASTRANOTE_COLLAB_PUBLIC_PORT` | `1234` | WebSocket port published on the host |
-| `ASTRANOTE_COLLAB_PORT` | `1234` | WebSocket port inside the container |
-| `ASTRANOTE_ALLOWED_ORIGINS` | `http://localhost:3000` | Explicit cross-host Origin allowlist |
+| `DATABASE_PATH` | `./data/astranote.db` | SQLite database path |
+| `COLLAB_PORT` | `1234` | WebSocket port on host and container |
+| `PORT` | `3000` | Web port on host and container |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | Explicit cross-host Origin allowlist |
 
 With no `.env` file, the documented defaults are used. Values in `.env` replace
-the `${ASTRANOTE_*}` defaults; exported PowerShell variables take precedence
+the `${...}` defaults; exported PowerShell variables take precedence
 over `.env` during Compose interpolation.
 
 When accessing the app as `http://192.168.1.20:3000`, the browser derives the
