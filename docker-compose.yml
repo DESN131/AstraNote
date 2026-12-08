@@ -1,5 +1,6 @@
 services:
   astranote:
+    image: astranote:latest
     build:
       context: .
       dockerfile: Dockerfile
