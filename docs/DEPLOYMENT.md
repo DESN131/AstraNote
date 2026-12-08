@@ -31,9 +31,11 @@ To move the database manually, stop the container and copy the whole `data/`
 directory. The SQLite database, WAL file, and shared-memory file should be kept
 together.
 
-When accessing the app as `http://192.168.1.20:3000`, add
-`http://192.168.1.20:3000` to `ALLOWED_ORIGINS`. The browser derives the
-WebSocket address as `ws://192.168.1.20:1234`.
+When accessing the app as `http://192.168.1.20:3000`, the browser derives the
+WebSocket address as `ws://192.168.1.20:1234`. Collaboration accepts this
+same-host origin automatically, including when the LAN IP changes.
+`ALLOWED_ORIGINS` is only needed when the browser page and WebSocket service use
+different hostnames.
 
 If a reverse proxy exposes the collaboration service at a different URL, set
 `NEXT_PUBLIC_COLLAB_URL` before running `next build`, because Next.js inlines

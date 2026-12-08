@@ -12,6 +12,7 @@ import {
 } from "./collab-control";
 import { getNotesRepository } from "./notes";
 import { normalizeOrigin } from "./env";
+import { isAllowedRequestOrigin } from "./origin";
 import {
   decodeNoteDocument,
   hydrateNoteDocument,
@@ -38,9 +39,10 @@ function requestOrigin(payload: {
 
 function assertAllowedOrigin(
   origin: string | null,
+  host: string | null,
   allowedOrigins: string[],
 ): asserts origin is string {
-  if (!origin || !allowedOrigins.includes(origin)) {
+  if (!isAllowedRequestOrigin(origin, host, allowedOrigins)) {
     throw new Error("Connection origin is not allowed");
   }
 }
@@ -74,7 +76,11 @@ export function createCollaborationServer(
 
     async onAuthenticate(payload: onAuthenticatePayload<CollaborationContext>) {
       const origin = requestOrigin(payload);
-      assertAllowedOrigin(origin, allowedOrigins);
+      assertAllowedOrigin(
+        origin,
+        payload.requestHeaders.get("host"),
+        allowedOrigins,
+      );
 
       const noteId = noteIdFromDocumentName(payload.documentName);
       const note = repository.get(noteId);
