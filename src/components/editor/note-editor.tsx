@@ -370,7 +370,11 @@ function NoteEditorSession({
           </div>
           <div className={styles.previewScroll}>
             {session.format === "markdown" ? (
-              <MarkdownPreview content={session.content} />
+              <MarkdownPreview
+                content={session.content}
+                onContentChange={session.setContent}
+                readOnly={readOnly}
+              />
             ) : (
               <pre className={styles.plainPreview}>
                 {session.content || "暂无内容"}

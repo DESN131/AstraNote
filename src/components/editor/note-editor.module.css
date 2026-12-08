@@ -257,6 +257,38 @@
   overflow-wrap: anywhere;
 }
 
+.markdownSection {
+  display: block;
+}
+
+.markdownSectionBody > :first-child {
+  margin-top: 0;
+}
+
+.headingToggle {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 3px 0 -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-faint);
+  background: transparent;
+  vertical-align: -0.1em;
+}
+
+.headingToggle:hover {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+.headingToggle:focus-visible {
+  color: var(--text);
+}
+
 .markdownBody > :first-child {
   margin-top: 0;
 }
@@ -273,6 +305,7 @@
 .markdownBody h6 {
   margin: 1.6em 0 0.65em;
   color: var(--text);
+  cursor: pointer;
   line-height: 1.28;
 }
 
@@ -310,12 +343,21 @@
   margin-top: 0.25em;
 }
 
+.markdownBody li.task-list-item {
+  list-style: none;
+}
+
 .markdownBody li > input[type="checkbox"] {
   width: 15px;
   height: 15px;
   margin: 0 0.45em 0 -1.35em;
   accent-color: var(--accent);
+  cursor: pointer;
   vertical-align: -2px;
+}
+
+.markdownBody li > input[type="checkbox"]:disabled {
+  cursor: default;
 }
 
 .markdownBody blockquote {

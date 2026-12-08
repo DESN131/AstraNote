@@ -5,12 +5,23 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import {
-  defaultHighlightStyle,
+  HighlightStyle,
   syntaxHighlighting,
 } from "@codemirror/language";
-import { markdown } from "@codemirror/lang-markdown";
+import {
+  autocompletion,
+  pickedCompletion,
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
+} from "@codemirror/autocomplete";
+import {
+  markdown,
+  markdownLanguage,
+} from "@codemirror/lang-markdown";
 import {
   Compartment,
+  EditorSelection,
   EditorState,
 } from "@codemirror/state";
 import {
@@ -26,6 +37,7 @@ import {
   placeholder,
   rectangularSelection,
 } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 import {
   yCollab,
@@ -49,6 +61,177 @@ type CodeMirrorEditorProps = {
 const languageCompartment = new Compartment();
 const readOnlyCompartment = new Compartment();
 const themeCompartment = new Compartment();
+
+const markdownHighlightStyle = HighlightStyle.define([
+  {
+    tag: [
+      tags.heading1,
+      tags.heading2,
+      tags.heading3,
+      tags.heading4,
+      tags.heading5,
+      tags.heading6,
+    ],
+    color: "var(--syntax-heading)",
+    fontWeight: "700",
+  },
+  {
+    tag: tags.strong,
+    color: "var(--syntax-strong)",
+    fontWeight: "700",
+  },
+  {
+    tag: tags.emphasis,
+    color: "var(--syntax-emphasis)",
+    fontStyle: "italic",
+  },
+  {
+    tag: tags.strikethrough,
+    color: "var(--text-muted)",
+    textDecoration: "line-through",
+  },
+  {
+    tag: [tags.link, tags.url],
+    color: "var(--syntax-link)",
+    textDecoration: "underline",
+  },
+  {
+    tag: tags.monospace,
+    color: "var(--syntax-code)",
+  },
+  {
+    tag: tags.quote,
+    color: "var(--syntax-quote)",
+  },
+  {
+    tag: [tags.list, tags.contentSeparator],
+    color: "var(--syntax-list)",
+  },
+  {
+    tag: tags.processingInstruction,
+    color: "var(--syntax-marker)",
+  },
+]);
+
+type MarkdownCommand = {
+  label: string;
+  displayLabel: string;
+  detail: string;
+  insert: string;
+  cursorOffset?: number;
+};
+
+const MARKDOWN_COMMANDS: MarkdownCommand[] = [
+  {
+    label: "/h1",
+    displayLabel: "标题 1",
+    detail: "# ",
+    insert: "# ",
+  },
+  {
+    label: "/h2",
+    displayLabel: "标题 2",
+    detail: "## ",
+    insert: "## ",
+  },
+  {
+    label: "/h3",
+    displayLabel: "标题 3",
+    detail: "### ",
+    insert: "### ",
+  },
+  {
+    label: "/todo",
+    displayLabel: "任务列表",
+    detail: "- [ ] ",
+    insert: "- [ ] ",
+  },
+  {
+    label: "/bullet",
+    displayLabel: "无序列表",
+    detail: "- ",
+    insert: "- ",
+  },
+  {
+    label: "/ordered",
+    displayLabel: "有序列表",
+    detail: "1. ",
+    insert: "1. ",
+  },
+  {
+    label: "/quote",
+    displayLabel: "引用",
+    detail: "> ",
+    insert: "> ",
+  },
+  {
+    label: "/code",
+    displayLabel: "代码块",
+    detail: "```",
+    insert: "```\n\n```",
+    cursorOffset: 4,
+  },
+  {
+    label: "/table",
+    displayLabel: "表格",
+    detail: "| 列 1 | 列 2 |",
+    insert: "| 列 1 | 列 2 |\n| --- | --- |\n|  |  |",
+    cursorOffset: 2,
+  },
+  {
+    label: "/divider",
+    displayLabel: "分隔线",
+    detail: "---",
+    insert: "---\n",
+  },
+];
+
+function markdownCommandCompletion(
+  command: MarkdownCommand,
+): Completion {
+  return {
+    label: command.label,
+    displayLabel: command.displayLabel,
+    detail: command.detail,
+    type: "keyword",
+    apply(view, completion, from, to) {
+      const cursorOffset =
+        command.cursorOffset ?? command.insert.length;
+      view.dispatch({
+        annotations: pickedCompletion.of(completion),
+        changes: {
+          from,
+          to,
+          insert: command.insert,
+        },
+        selection: EditorSelection.cursor(from + cursorOffset),
+        userEvent: "input.complete",
+      });
+    },
+  };
+}
+
+const MARKDOWN_COMPLETIONS = MARKDOWN_COMMANDS.map(
+  markdownCommandCompletion,
+);
+
+function markdownCompletionSource(
+  context: CompletionContext,
+): CompletionResult | null {
+  const line = context.state.doc.lineAt(context.pos);
+  const beforeCursor = context.state.sliceDoc(line.from, context.pos);
+  const match = /\/[a-z0-9-]*$/i.exec(beforeCursor);
+
+  if (!match || beforeCursor.slice(0, match.index).trim() !== "") {
+    return null;
+  }
+
+  return {
+    from: line.from + match.index,
+    options: MARKDOWN_COMPLETIONS,
+    validFor: /^\/[a-z0-9-]*$/i,
+  };
+}
 
 function currentThemeIsDark() {
   return document.documentElement.dataset.theme !== "light";
@@ -119,13 +302,55 @@ function editorTheme(isDark: boolean) {
         color: "var(--text)",
         backgroundColor: "var(--surface-raised)",
       },
+      ".cm-tooltip-autocomplete": {
+        overflow: "hidden",
+        boxShadow: "var(--shadow)",
+      },
+      ".cm-tooltip-autocomplete > ul": {
+        maxHeight: "280px",
+        fontFamily: "inherit",
+      },
+      ".cm-tooltip-autocomplete > ul > li": {
+        padding: "6px 9px",
+      },
+      ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+        color: "var(--text)",
+        backgroundColor:
+          "color-mix(in srgb, var(--accent) 24%, var(--surface-raised))",
+      },
+      ".cm-completionLabel": {
+        fontSize: "12px",
+      },
+      ".cm-completionDetail": {
+        marginLeft: "8px",
+        color: "var(--text-muted)",
+        fontFamily: "inherit",
+        fontStyle: "normal",
+        fontSize: "11px",
+      },
     },
     { dark: isDark },
   );
 }
 
 function languageExtension(format: NoteFormat) {
-  return format === "markdown" ? markdown() : [];
+  if (format !== "markdown") {
+    return [];
+  }
+
+  return [
+    markdown({
+      base: markdownLanguage,
+    }),
+    syntaxHighlighting(markdownHighlightStyle),
+    autocompletion({
+      activateOnTyping: true,
+      closeOnBlur: true,
+      maxRenderedOptions: 12,
+      override: [markdownCompletionSource],
+      selectOnOpen: true,
+    }),
+  ];
 }
 
 function editableExtension(readOnly: boolean) {
@@ -171,7 +396,6 @@ export function CodeMirrorEditor({
         highlightActiveLine(),
         EditorView.lineWrapping,
         EditorState.tabSize.of(2),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
         keymap.of([
           ...yUndoManagerKeymap,
           ...defaultKeymap,

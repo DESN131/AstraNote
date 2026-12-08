@@ -123,6 +123,28 @@ data/                     运行时数据库，不提交
 - Hocuspocus `onStoreDocument` 的事务更新。
 - 导入和恢复笔记时是否写入初始 Yjs 快照。
 
+## Markdown 编辑交互
+
+Markdown 编辑器使用 CodeMirror 语言包生成语法树，并通过自定义
+`HighlightStyle` 为标题、强调、链接、列表、引用和代码着色。
+
+在 Markdown 模式下一行只输入 `/` 和命令前缀时，会出现补全菜单：
+
+| 命令 | 插入内容 |
+| --- | --- |
+| `/h1`、`/h2`、`/h3` | Markdown 标题 |
+| `/todo` | `- [ ] ` |
+| `/bullet` | `- ` |
+| `/ordered` | `1. ` |
+| `/quote` | `> ` |
+| `/code` | 围栏代码块 |
+| `/table` | Markdown 表格模板 |
+| `/divider` | 分隔线 |
+
+预览区的任务复选框通过 HAST 行位置定位源码行，更新后调用 Y.Text 的最小差异写入。
+标题折叠由 `splitMarkdownSections` 完成，已在
+`tests/editor/markdown-interactions.test.ts` 中覆盖。
+
 ## 调试建议
 
 - WebSocket 无法连接：查看容器日志中的 `Connection origin is not allowed`。

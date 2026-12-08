@@ -42,6 +42,7 @@ export type UseCollaborativeNoteResult = {
   connectionState: CollabConnectionState;
   presence: PresenceState[];
   setTitle: (title: string) => void;
+  setContent: (content: string) => void;
   setFormat: (format: NoteFormat) => void;
 };
 
@@ -234,47 +235,47 @@ function seedDocument(
   }, BOOTSTRAP_ORIGIN);
 }
 
-function applyTitleDiff(titleText: Y.Text, nextTitle: string) {
-  const currentTitle = titleText.toString();
-  if (currentTitle === nextTitle) {
+function applyTextDiff(text: Y.Text, nextValue: string) {
+  const currentValue = text.toString();
+  if (currentValue === nextValue) {
     return;
   }
 
   let prefixLength = 0;
-  const maxPrefix = Math.min(currentTitle.length, nextTitle.length);
+  const maxPrefix = Math.min(currentValue.length, nextValue.length);
   while (
     prefixLength < maxPrefix &&
-    currentTitle[prefixLength] === nextTitle[prefixLength]
+    currentValue[prefixLength] === nextValue[prefixLength]
   ) {
     prefixLength += 1;
   }
 
   let suffixLength = 0;
   const maxSuffix = Math.min(
-    currentTitle.length - prefixLength,
-    nextTitle.length - prefixLength,
+    currentValue.length - prefixLength,
+    nextValue.length - prefixLength,
   );
   while (
     suffixLength < maxSuffix &&
-    currentTitle[currentTitle.length - suffixLength - 1] ===
-      nextTitle[nextTitle.length - suffixLength - 1]
+    currentValue[currentValue.length - suffixLength - 1] ===
+      nextValue[nextValue.length - suffixLength - 1]
   ) {
     suffixLength += 1;
   }
 
   const deleteLength =
-    currentTitle.length - prefixLength - suffixLength;
-  const insertText = nextTitle.slice(
+    currentValue.length - prefixLength - suffixLength;
+  const insertText = nextValue.slice(
     prefixLength,
-    nextTitle.length - suffixLength,
+    nextValue.length - suffixLength,
   );
 
-  titleText.doc?.transact(() => {
+  text.doc?.transact(() => {
     if (deleteLength > 0) {
-      titleText.delete(prefixLength, deleteLength);
+      text.delete(prefixLength, deleteLength);
     }
     if (insertText) {
-      titleText.insert(prefixLength, insertText);
+      text.insert(prefixLength, insertText);
     }
   });
 }
@@ -305,6 +306,7 @@ export function useCollaborativeNote({
     onPresenceChange,
   });
   const titleTextRef = useRef<Y.Text | null>(null);
+  const contentTextRef = useRef<Y.Text | null>(null);
   const metaRef = useRef<Y.Map<unknown> | null>(null);
 
   useEffect(() => {
@@ -324,7 +326,14 @@ export function useCollaborativeNote({
   const setTitle = useCallback((nextTitle: string) => {
     const titleText = titleTextRef.current;
     if (titleText) {
-      applyTitleDiff(titleText, nextTitle);
+      applyTextDiff(titleText, nextTitle);
+    }
+  }, []);
+
+  const setContent = useCallback((nextContent: string) => {
+    const contentText = contentTextRef.current;
+    if (contentText) {
+      applyTextDiff(contentText, nextContent);
     }
   }, []);
 
@@ -364,6 +373,7 @@ export function useCollaborativeNote({
     const meta = nextDoc.getMap<unknown>("meta");
 
     titleTextRef.current = titleText;
+    contentTextRef.current = nextContentText;
     metaRef.current = meta;
 
     setDoc(nextDoc);
@@ -612,6 +622,9 @@ export function useCollaborativeNote({
       if (titleTextRef.current === titleText) {
         titleTextRef.current = null;
       }
+      if (contentTextRef.current === nextContentText) {
+        contentTextRef.current = null;
+      }
       if (metaRef.current === meta) {
         metaRef.current = null;
       }
@@ -630,6 +643,7 @@ export function useCollaborativeNote({
     connectionState,
     presence,
     setTitle,
+    setContent,
     setFormat,
   };
 }
