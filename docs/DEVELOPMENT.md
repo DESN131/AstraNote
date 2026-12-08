@@ -41,6 +41,9 @@ npm run dev
 同一主机的 HTTP 页面和 WebSocket 服务会自动通过 Origin 校验。例如页面
 `http://192.168.1.32:3000` 自动允许 `ws://192.168.1.32:1234`。
 
+本地 Node.js 中 `PORT` 和 `COLLAB_PORT` 是应用监听端口。Docker Compose 中这两个
+变量是宿主发布端口，容器内部始终固定监听 `3000` 和 `1234`。
+
 `NEXT_PUBLIC_COLLAB_URL` 是 Next.js 构建时变量。修改后必须重新运行
 `npm run build`，单纯重启进程不会更新浏览器 bundle。
 

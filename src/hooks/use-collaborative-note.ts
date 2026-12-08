@@ -54,7 +54,9 @@ function resolveCollaborationUrl() {
 
   if (typeof window !== "undefined") {
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return `${protocol}//${window.location.hostname}:1234`;
+    const collabPort =
+      process.env.NEXT_PUBLIC_COLLAB_PORT?.trim() || "1234";
+    return `${protocol}//${window.location.hostname}:${collabPort}`;
   }
 
   return "ws://localhost:1234";

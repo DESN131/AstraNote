@@ -31,7 +31,8 @@
 PowerShell 环境变量 > .env > Compose 默认值
 ```
 
-Compose 中 `PORT` 和 `COLLAB_PORT` 同时用于宿主端口和容器端口。例如：
+Compose 中 `PORT` 和 `COLLAB_PORT` 只控制宿主机发布端口，容器内部始终监听
+`3000` 和 `1234`。例如：
 
 ```dotenv
 PORT=3100
@@ -41,9 +42,12 @@ COLLAB_PORT=1340
 会暴露：
 
 ```text
-3100:3100
-1340:1340
+3100:3000
+1340:1234
 ```
+
+`COLLAB_PORT` 同时作为 `NEXT_PUBLIC_COLLAB_PORT` 构建参数，使浏览器自动连接正确
+的宿主 WebSocket 端口。修改端口后必须使用 `--build` 重新构建容器。
 
 修改 `.env` 后必须重建容器：
 

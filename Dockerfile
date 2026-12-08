@@ -13,6 +13,8 @@ FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 
+ARG NEXT_PUBLIC_COLLAB_PORT=1234
+
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN npm run build \

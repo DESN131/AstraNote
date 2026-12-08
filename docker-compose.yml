@@ -4,13 +4,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_COLLAB_PORT: ${COLLAB_PORT:-1234}
     ports:
-      - "${PORT:-3000}:${PORT:-3000}"
-      - "${COLLAB_PORT:-1234}:${COLLAB_PORT:-1234}"
+      - "${PORT:-3000}:3000"
+      - "${COLLAB_PORT:-1234}:1234"
     environment:
       DATABASE_PATH: ${DATABASE_PATH:-./data/astranote.db}
-      COLLAB_PORT: ${COLLAB_PORT:-1234}
-      PORT: ${PORT:-3000}
+      COLLAB_PORT: "1234"
+      PORT: "3000"
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
     volumes:
       - type: bind
@@ -22,7 +24,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:${PORT:-3000}/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 5s

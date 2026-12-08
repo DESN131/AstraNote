@@ -92,6 +92,9 @@ http://192.168.1.32:3000
 | `PORT` | `3000` | Web HTTP 端口 |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | 跨主机 Origin 白名单，逗号分隔 |
 
+Docker 中 `PORT` 和 `COLLAB_PORT` 是宿主发布端口；容器内部固定使用 Web `3000`、
+WebSocket `1234`。修改端口时需要执行 `docker compose up -d --build`。
+
 可选变量：
 
 | 变量 | 默认值 | 说明 |
