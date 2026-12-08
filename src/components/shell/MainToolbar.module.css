@@ -185,12 +185,16 @@
 
 @media (max-width: 767px) {
   .toolbar {
-    height: 54px;
-    padding-left: 7px;
+    height: 48px;
+    padding: 0 7px;
   }
 
   .sidebarToggle {
     display: inline-flex;
+  }
+
+  .devices {
+    display: none;
   }
 
   .title {

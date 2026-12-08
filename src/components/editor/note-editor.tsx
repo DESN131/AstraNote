@@ -60,7 +60,8 @@ function ConnectionStatus({
         data-state="connected"
       >
         <Wifi aria-hidden="true" size={14} />
-        已连接
+        <span className={styles.connectionFull}>已连接</span>
+        <span className={styles.connectionShort}>在线</span>
       </span>
     );
   }
@@ -76,7 +77,8 @@ function ConnectionStatus({
           className={styles.spin}
           size={14}
         />
-        连接中
+        <span className={styles.connectionFull}>连接中</span>
+        <span className={styles.connectionShort}>连接</span>
       </span>
     );
   }
@@ -87,9 +89,12 @@ function ConnectionStatus({
       data-state="disconnected"
     >
       <WifiOff aria-hidden="true" size={14} />
-      {localPersistenceReady
-        ? "离线编辑 · 已保存本地"
-        : "离线编辑"}
+      <span className={styles.connectionFull}>
+        {localPersistenceReady
+          ? "离线编辑 · 已保存本地"
+          : "离线编辑"}
+      </span>
+      <span className={styles.connectionShort}>离线</span>
     </span>
   );
 }

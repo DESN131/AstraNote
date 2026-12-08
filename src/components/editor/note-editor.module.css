@@ -122,6 +122,10 @@
   color: var(--text-muted);
 }
 
+.connectionShort {
+  display: none;
+}
+
 .presence {
   padding-left: 10px;
   border-left: 1px solid var(--border);
@@ -555,41 +559,82 @@
 
 @media (max-width: 520px) {
   .header {
-    padding: 14px 14px 10px;
+    gap: 7px;
+    padding: 10px 12px 8px;
+  }
+
+  .titleInput {
+    font-size: 1.3rem;
+    line-height: 1.2;
   }
 
   .headerMeta {
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
   }
 
   .formatControl {
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
+    padding: 2px;
   }
 
   .formatButton {
-    flex: 1 1 0;
+    min-height: 34px;
+    flex: 0 0 auto;
     padding: 0 8px;
+    font-size: 0.76rem;
+  }
+
+  .formatButton,
+  .tabButton {
+    position: relative;
+  }
+
+  .formatButton::after,
+  .tabButton::after {
+    position: absolute;
+    inset: -5px 0;
+    content: "";
   }
 
   .syncStatus {
-    gap: 8px;
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: 5px;
     overflow: hidden;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
 
   .connectionStatus {
+    min-height: 32px;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  .connectionFull {
+    display: none;
+  }
+
+  .connectionShort {
+    display: inline;
+  }
+
   .presence {
-    flex: 0 0 auto;
-    padding-left: 8px;
+    display: none;
   }
 
   .mobileTabs {
-    padding: 7px 12px;
+    gap: 4px;
+    padding: 4px 12px;
+  }
+
+  .tabButton {
+    min-height: 36px;
+    padding: 0 10px;
   }
 
   .markdownBody,
