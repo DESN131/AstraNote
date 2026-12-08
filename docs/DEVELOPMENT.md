@@ -1,13 +1,17 @@
-# Development Guide
+# AstraNote 开发指南
 
-## Requirements
+## 环境要求
 
-- Node.js 24 LTS or newer
-- npm 11 or newer
-- A native build toolchain if `better-sqlite3` needs to compile on the target
-  platform
+- Windows PowerShell 7
+- Node.js 24
+- npm 11
+- Git
 
-## First setup
+`better-sqlite3 13.x` 要求 Node.js 22 以上；项目推荐使用 Node.js 24。Windows
+通常使用预编译二进制，如果当前 Node ABI 没有匹配包，则需要 Python、Visual C++
+Build Tools 等原生编译工具链。
+
+## 首次启动
 
 ```powershell
 Copy-Item .env.example .env
@@ -16,38 +20,113 @@ npm run db:migrate
 npm run dev
 ```
 
-The app is available at `http://localhost:3000`, and collaboration uses
-`ws://localhost:1234`.
+开发服务器会启动：
 
-When `NEXT_PUBLIC_COLLAB_URL` is omitted, the browser derives the WebSocket host
-from the page URL and uses port `1234`. This also works when opening AstraNote
-from another device on the local network.
+- HTTP：`http://localhost:3000`
+- WebSocket：`ws://localhost:1234`
 
-## Commands
+`server.ts` 是自定义服务器入口，同时管理 Next.js 和 Hocuspocus 生命周期，因此开发
+和生产都不使用单独的 `next dev` 或 `next start`。
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start Next.js and Hocuspocus in development |
-| `npm run build` | Create a production Next.js build |
-| `npm start` | Start the custom production server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript without emitting files |
-| `npm test` | Run unit and integration tests |
-| `npm run db:generate` | Generate a Drizzle migration |
-| `npm run db:migrate` | Apply pending migrations |
+## 环境变量
 
-## Environment
-
-| Variable | Default | Purpose |
+| 变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `DATABASE_PATH` | `./data/astranote.db` | SQLite database location |
-| `PORT` | `3000` | Next.js HTTP port |
-| `COLLAB_PORT` | `1234` | Hocuspocus WebSocket port |
-| `NEXT_PUBLIC_COLLAB_URL` | Derived from browser host | Optional collaboration URL override |
-| `ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated origin allowlist |
+| `DATABASE_PATH` | `./data/astranote.db` | SQLite 文件路径 |
+| `PORT` | `3000` | Web HTTP 端口 |
+| `COLLAB_PORT` | `1234` | Hocuspocus WebSocket 端口 |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | 逗号分隔的显式 Origin 白名单 |
+| `NEXT_PUBLIC_COLLAB_URL` | 根据浏览器地址推导 | 可选 WebSocket URL 覆盖 |
 
-## Data ownership
+同一主机的 HTTP 页面和 WebSocket 服务会自动通过 Origin 校验。例如页面
+`http://192.168.1.32:3000` 自动允许 `ws://192.168.1.32:1234`。
 
-SQLite and its `-wal`/`-shm` files must remain on a local filesystem or a volume
-that provides reliable POSIX/Windows file locking. Do not place the active
-database on an eventually consistent network share.
+`NEXT_PUBLIC_COLLAB_URL` 是 Next.js 构建时变量。修改后必须重新运行
+`npm run build`，单纯重启进程不会更新浏览器 bundle。
+
+## 常用命令
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run dev` | 启动开发服务器 |
+| `npm run build` | 创建生产构建 |
+| `npm start` | 启动生产自定义服务器 |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript 检查 |
+| `npm test` | 运行 Vitest 单元和集成测试 |
+| `npm run test:watch` | Watch 模式运行测试 |
+| `npm run db:generate` | 根据 Drizzle schema 生成迁移 |
+| `npm run db:migrate` | 应用 `drizzle/` 中的迁移 |
+
+## 推荐检查顺序
+
+提交前至少运行：
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+涉及 Docker、局域网或协作连接时，再执行：
+
+```powershell
+docker compose config
+docker compose up -d --build
+Invoke-RestMethod http://localhost:3000/api/health
+```
+
+## 目录结构
+
+```text
+src/
+  app/
+    api/                  HTTP Route Handlers
+  components/
+    editor/               CodeMirror、Yjs、Presence、Markdown
+    shell/                笔记栏、工具栏、页面级状态
+    ui/                   通用按钮、菜单、弹窗和 Tooltip
+  hooks/
+    use-collaborative-note.ts
+  lib/
+    types.ts              前后端共享类型
+  server/
+    collab.ts             Hocuspocus 生命周期与持久化
+    origin.ts             WebSocket Origin 校验
+    notes.ts              笔记仓储和 FTS 查询
+    import-export.ts      文本与 ZIP 导入导出
+    schema.ts             Drizzle schema
+drizzle/                  SQL 迁移
+tests/                    Vitest 测试
+data/                     运行时数据库，不提交
+```
+
+## 数据库迁移流程
+
+1. 修改 `src/server/schema.ts`。
+2. 运行 `npm run db:generate`。
+3. 检查 `drizzle/` 中生成的 SQL。
+4. 运行 `npm run db:migrate`。
+5. 在临时数据库上执行集成测试。
+
+生产容器启动时会自动运行迁移。迁移必须保持向后兼容，避免在启动期间破坏已有
+数据库。
+
+## FTS 与物化数据
+
+`notes` 中的标题、正文和格式是供列表、搜索和导出使用的物化值。协同编辑期间，
+真实权威状态保存在 Yjs 文档和 `note_yjs_state` 中。修改搜索逻辑时必须同时检查：
+
+- FTS 触发器。
+- 少于三个字符的 `LIKE` 回退。
+- Hocuspocus `onStoreDocument` 的事务更新。
+- 导入和恢复笔记时是否写入初始 Yjs 快照。
+
+## 调试建议
+
+- WebSocket 无法连接：查看容器日志中的 `Connection origin is not allowed`。
+- 手机无法访问：确认使用电脑局域网 IP，而不是手机自身的 `localhost`。
+- 数据为空：检查 `DATABASE_PATH` 和工作目录是否指向同一个 `data/`。
+- 原生模块错误：删除并重装 `node_modules`，确认 Node 版本和编译工具链。
+- Next.js 构建缓存异常：停止服务后删除 `.next/` 再构建。

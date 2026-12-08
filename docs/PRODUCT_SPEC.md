@@ -1,70 +1,125 @@
-# AstraNote Product Specification
+# AstraNote 产品规格
 
-## Product goal
+## 产品目标
 
-AstraNote is a responsive, single-user note application for local self-hosting.
-It focuses on fast text capture and reliable multi-device editing without
-accounts, cloud services, or external persistence.
+AstraNote 是面向单个用户的本地自托管笔记应用。核心目标是：
 
-## Supported content
+- 快速记录纯文本或 Markdown。
+- 多设备打开同一笔记时可靠同步。
+- 数据保存在自己的机器和目录中。
+- 不引入账户、云服务和复杂块编辑器。
 
-- Each note has a separate title and body.
-- A note is either Markdown or plain text.
-- Markdown supports GitHub Flavored Markdown: headings, lists, task lists,
-  blockquotes, tables, fenced code blocks, links, strikethrough, and HTTPS
-  images.
-- Raw HTML and unsafe URL schemes are not rendered.
-- Plain text preserves whitespace and line breaks without Markdown parsing.
+## 用户画像
 
-## Core workflows
+- 在自己的电脑、NAS 或家庭服务器上运行应用。
+- 希望在电脑和手机上访问同一份笔记。
+- 接受局域网或受控反向代理访问。
+- 需要可手动迁移的 SQLite 和 ZIP 备份。
 
-1. Create, open, rename, edit, search, delete, restore, and permanently remove
-   notes.
-2. Open the same note on multiple devices and see title, body, format, remote
-   cursors, and online devices synchronize in real time.
-3. Continue editing the currently open note after losing the network. Changes
-   are stored in IndexedDB and merged after reconnection.
-4. Export one note as `.md` or `.txt`, or export the full library as a ZIP.
-5. Import one `.md`/`.txt` file or restore a full-library ZIP without
-   overwriting existing notes.
+## 内容模型
 
-## Information architecture
+- 每篇笔记有独立标题和正文。
+- 格式为 Markdown 或纯文本。
+- Markdown 支持 GFM 标题、列表、任务列表、引用、表格、删除线、代码块、链接和
+  HTTPS 图片。
+- 原始 HTML 不注入页面，危险 URL 协议被阻止。
+- 纯文本保留空白和换行，不进行 Markdown 解析。
 
-- Desktop: persistent sidebar, title/tool bar, Markdown source editor, and
-  rendered preview.
-- Tablet: persistent sidebar with an edit/preview mode switch.
-- Mobile: off-canvas notes drawer and a full-width single-pane editor with
-  edit/preview tabs.
-- Sidebar views: active notes, trash, search, import, export, new note.
+## 核心流程
 
-## Sync behavior
+### 新建笔记
 
-- Yjs CRDT updates converge without a last-write-wins conflict prompt.
-- WebSocket transport is the low-latency path; IndexedDB is the local recovery
-  path.
-- A connected client may show remote cursor and selection state.
-- Real-time client-to-client latency target is p95 below 200ms on a local
-  network.
-- SQLite materialization and search freshness target is below one second after
-  the last edit.
-- Offline editing is guaranteed for the currently open page. Offline app reload
-  is outside the first release.
+1. 用户点击“新建笔记”或“创建第一篇笔记”。
+2. 服务端创建笔记和初始 Yjs 快照。
+3. 客户端选中新笔记并聚焦标题。
+4. 已有笔记保留在列表中，新笔记插入顶部。
 
-## Visual direction
+### 编辑与预览
 
-- Default theme is a Codex-like deep graphite dark theme.
-- A manually selectable light theme is persisted locally.
-- The interface is dense, calm, and utilitarian: frameless editor panes,
-  restrained borders, system typography, Lucide icons, and semantic status
-  colors only.
-- Corners do not exceed 8px. Cards are only used for dialogs and genuinely
-  framed transient tools.
+- 桌面宽屏：左侧源码编辑，右侧预览。
+- 平板和手机：编辑与预览通过分段控件切换。
+- 标题和正文实时写入 Y.Doc。
+- 搜索与列表更新时间允许最多约一秒的物化延迟。
 
-## Out of scope
+### 多设备同步
 
-- Accounts, authorization, sharing links, and multi-user permissions.
-- Block editing, embeds, attachments, image uploads, and backlinks.
-- Folders, tags, version history, and collaborative presence history.
-- Offline application-shell caching, installable PWA behavior, and full-library
-  offline browsing.
-- Multi-process or serverless deployment of the SQLite collaboration service.
+- 同一笔记可在多个浏览器中同时打开。
+- Yjs 自动合并并发编辑，不使用后写覆盖或冲突确认。
+- Awareness 显示在线设备、光标和选区。
+- 同一主机局域网 Origin 自动允许。
+- 跨主机部署需要 `ALLOWED_ORIGINS`。
+
+### 离线
+
+- 当前已打开笔记断网后仍可编辑。
+- 修改先写入 IndexedDB。
+- 重连后通过 Yjs 状态向量自动合并。
+- 当前版本不支持离线刷新应用外壳或离线启动。
+
+### 删除
+
+- 删除先进入回收站。
+- 其他打开同一笔记的客户端收到连接断开后检查状态。
+- 如果服务端已删除，当前客户端变为只读并提示打开回收站。
+- 永久删除不可恢复。
+
+## 搜索
+
+- FTS5 trigram 支持中英文子串。
+- 查询少于三个 Unicode 字符时使用 `LIKE`。
+- 搜索范围包括标题和正文。
+- 活动和回收站分别搜索。
+
+## 导入导出
+
+- 单篇 `.md`/`.txt` 文件导入为新笔记。
+- 单篇导出根据格式生成 `.md` 或 `.txt`。
+- 整库 ZIP 包含 manifest 和可移植文本文件。
+- 恢复不覆盖已有笔记，始终创建新 ID。
+
+## 状态设计
+
+| 状态 | 界面表现 |
+| --- | --- |
+| 没有选中笔记 | “等待打开笔记 / 待命” |
+| 正在打开笔记 | “正在连接同步服务” |
+| 已同步 | “已实时同步”并显示在线设备 |
+| 网络断开 | “离线编辑，重连后自动同步” |
+| 笔记被远程删除 | 只读提示和“打开回收站” |
+| 保存失败或本地不可用 | 错误提示，不让错误覆盖现有编辑内容 |
+
+## 视觉与响应式
+
+- 默认 Codex 风格深灰暗色主题。
+- 支持持久化亮色主题。
+- 界面紧凑、工具化，使用边框和背景层级而非卡片堆叠。
+- 圆角不超过 8px。
+- 手机触控目标不小于 44px。
+- 375px 和 390px 宽度不得出现横向溢出。
+
+## 数据与隐私
+
+- 笔记保存在本地 SQLite。
+- 浏览器 IndexedDB 保存当前笔记的本地 Yjs 更新。
+- 主题和最近选择状态保存在 localStorage。
+- 不调用外部分析、账户或云存储服务。
+
+## 不在当前范围
+
+- 多用户账户、权限和分享链接。
+- 块编辑器、数据库视图、嵌入内容和反向链接。
+- 文件夹、标签、版本历史和附件上传。
+- PWA 离线外壳和完整离线启动。
+- 多人独立身份的 Presence 历史。
+- SQLite 多写入实例或 Serverless 扩容。
+
+## 验收标准
+
+- 新建笔记不会清空已有列表。
+- 没有笔记时显示待命而不是永久连接中。
+- 手机和电脑通过局域网地址可双向实时同步。
+- 刷新后内容和列表与 SQLite 一致。
+- 中文和英文搜索可用。
+- 删除、恢复和永久删除行为正确。
+- 数据库可通过项目 `data/` 目录直接迁移。
+- Docker 容器健康检查通过。
