@@ -2,6 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 
 export type ServerConfig = {
   databasePath: string;
+  host: string;
   port: number;
   collabPort: number;
   allowedOrigins: string[];
@@ -62,6 +63,7 @@ export function resolveDatabasePath(value = process.env.DATABASE_PATH): string {
 export function readServerConfig(): ServerConfig {
   return {
     databasePath: resolveDatabasePath(),
+    host: process.env.HOST?.trim() || "127.0.0.1",
     port: parsePort(process.env.PORT, 3000),
     collabPort: parsePort(process.env.COLLAB_PORT, 1234),
     allowedOrigins: parseAllowedOrigins(process.env.ALLOWED_ORIGINS),

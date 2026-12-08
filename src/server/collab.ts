@@ -24,6 +24,7 @@ export type CollaborationContext = {
 };
 
 export type CollaborationStartOptions = {
+  host: string;
   port: number;
   allowedOrigins: string[];
 };
@@ -64,6 +65,7 @@ export function createCollaborationServer(
 
   return new HocuspocusServer<CollaborationContext>({
     name: "AstraNote",
+    address: options.host,
     port: options.port,
     stopOnSignals: false,
     quiet: process.env.NODE_ENV === "production",
@@ -126,12 +128,18 @@ export function createCollaborationServer(
 
 export class CollaborationControl {
   private server: HocuspocusServer<CollaborationContext> | null = null;
+  private activeHost: string | null = null;
   private activePort: number | null = null;
 
   async start(options: CollaborationStartOptions): Promise<void> {
     if (this.server) {
-      if (this.activePort !== options.port) {
-        throw new Error("Collaboration server is already running on another port");
+      if (
+        this.activeHost !== options.host ||
+        this.activePort !== options.port
+      ) {
+        throw new Error(
+          "Collaboration server is already running on another address",
+        );
       }
       return;
     }
@@ -140,6 +148,7 @@ export class CollaborationControl {
     try {
       await server.listen(options.port);
       this.server = server;
+      this.activeHost = options.host;
       this.activePort = options.port;
     } catch (error) {
       await server.destroy().catch(() => undefined);
@@ -150,6 +159,7 @@ export class CollaborationControl {
   async stop(): Promise<void> {
     const server = this.server;
     this.server = null;
+    this.activeHost = null;
     this.activePort = null;
 
     if (server) {

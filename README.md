@@ -63,6 +63,19 @@ npm run dev
 
 ## 局域网与手机访问
 
+默认服务只监听 `127.0.0.1`，局域网设备无法直接访问。需要手机访问时，先在 `.env`
+中显式设置：
+
+```dotenv
+HOST=0.0.0.0
+```
+
+然后重建：
+
+```powershell
+docker compose up -d --force-recreate
+```
+
 手机不能使用 `localhost` 访问运行在电脑上的 AstraNote。请先取得电脑的局域网 IP，
 然后在手机浏览器打开：
 

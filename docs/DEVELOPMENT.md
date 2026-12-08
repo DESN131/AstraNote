@@ -33,6 +33,7 @@ npm run dev
 | 变量 | 默认值 | 用途 |
 | --- | --- | --- |
 | `DATABASE_PATH` | `./data/astranote.db` | SQLite 文件路径 |
+| `HOST` | `127.0.0.1` | HTTP 和 WebSocket 监听地址 |
 | `PORT` | `3000` | Web HTTP 端口 |
 | `COLLAB_PORT` | `1234` | Hocuspocus WebSocket 端口 |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | 逗号分隔的显式 Origin 白名单 |
@@ -43,6 +44,9 @@ npm run dev
 
 本地 Node.js 中 `PORT` 和 `COLLAB_PORT` 是应用监听端口。Docker Compose 中这两个
 变量是宿主发布端口，容器内部始终固定监听 `3000` 和 `1234`。
+
+默认 `HOST=127.0.0.1` 只允许本机访问。需要可信局域网访问时设置
+`HOST=0.0.0.0`，并配置防火墙。
 
 `NEXT_PUBLIC_COLLAB_URL` 通过服务端 `/api/config` 在运行时提供给浏览器，不会直接
 引用该变量，因此不会被 Next.js 内联进客户端构建产物。修改后重启 Node 进程，或对

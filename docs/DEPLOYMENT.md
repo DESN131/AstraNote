@@ -15,6 +15,7 @@
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `DATABASE_PATH` | `./data/astranote.db` | SQLite 路径 |
+| `HOST` | `127.0.0.1` | 本机监听地址和 Docker 端口发布地址 |
 | `COLLAB_PORT` | `1234` | WebSocket 端口 |
 | `PORT` | `3000` | Web HTTP 端口 |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | 显式允许的额外 Origin |
@@ -48,6 +49,15 @@ COLLAB_PORT=1340
 
 `COLLAB_PORT` 同时作为 `NEXT_PUBLIC_COLLAB_PORT` 构建参数，使浏览器自动连接正确
 的宿主 WebSocket 端口。修改端口后必须使用 `--build` 重新构建容器。
+
+`HOST` 默认 `127.0.0.1`，Docker 端口只发布到本机回环地址。容器内部始终使用
+`0.0.0.0` 监听，以便端口映射工作。需要可信局域网访问时设置：
+
+```dotenv
+HOST=0.0.0.0
+```
+
+并确保 `PORT` 和 `COLLAB_PORT` 对应防火墙规则已开放。
 
 修改 `.env` 后必须重建容器：
 
@@ -134,20 +144,21 @@ Next.js standalone 输出。
 
 ## 局域网与手机
 
-1. 查询电脑局域网 IP：
+1. 设置 `HOST=0.0.0.0` 并重建容器。
+2. 查询电脑局域网 IP：
 
    ```powershell
    Get-NetIPAddress -AddressFamily IPv4 |
      Where-Object { $_.IPAddress -notlike '127.*' }
    ```
 
-2. 手机访问：
+3. 手机访问：
 
    ```text
    http://<电脑局域网IP>:3000
    ```
 
-3. 浏览器会连接同一主机的 WebSocket：
+4. 浏览器会连接同一主机的 WebSocket：
 
    ```text
    ws://<电脑局域网IP>:1234

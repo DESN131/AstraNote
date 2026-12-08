@@ -26,6 +26,18 @@ Invoke-RestMethod http://localhost:3000/api/health
 
 手机上不能访问 `localhost:3000`，因为它指向手机自身。
 
+Docker 和本地 Node 默认只监听 `127.0.0.1`。确认 `.env` 中已设置：
+
+```dotenv
+HOST=0.0.0.0
+```
+
+并执行：
+
+```powershell
+docker compose up -d --force-recreate
+```
+
 正确格式：
 
 ```text

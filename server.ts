@@ -12,13 +12,12 @@ nextEnv.loadEnvConfig(process.cwd(), dev);
 
 async function main(): Promise<void> {
   const config = readServerConfig();
-  const hostname = process.env.HOST?.trim() || "0.0.0.0";
 
   ensureDatabaseMigrated();
 
   const app = next({
     dev,
-    hostname,
+    hostname: config.host,
     port: config.port,
   });
   const handle = app.getRequestHandler();
@@ -38,7 +37,7 @@ async function main(): Promise<void> {
 
   await new Promise<void>((resolve, reject) => {
     httpServer.once("error", reject);
-    httpServer.listen(config.port, hostname, () => {
+    httpServer.listen(config.port, config.host, () => {
       httpServer.off("error", reject);
       resolve();
     });
@@ -46,6 +45,7 @@ async function main(): Promise<void> {
 
   try {
     await collaborationControl.start({
+      host: config.host,
       port: config.collabPort,
       allowedOrigins: config.allowedOrigins,
     });
@@ -56,10 +56,10 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `AstraNote listening on http://${hostname}:${config.port} (${dev ? "development" : "production"})`,
+    `AstraNote listening on http://${config.host}:${config.port} (${dev ? "development" : "production"})`,
   );
   console.log(
-    `Collaboration WebSocket listening on ws://${hostname}:${config.collabPort}`,
+    `Collaboration WebSocket listening on ws://${config.host}:${config.collabPort}`,
   );
 
   let shuttingDown = false;
